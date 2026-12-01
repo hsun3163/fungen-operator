@@ -710,6 +710,7 @@ def test_openai_check_requires_selected_code_mode_host(tmp_path, monkeypatch, ca
     assert ('PASS' if executable else 'FAIL') + ' Codex code-mode host' in output
     if not executable:
         assert str(helper) in output
+        assert output.splitlines()[-1] == 'NOT VERIFIED: correct failed checks, then run fungen check.'
 
 
 @pytest.mark.parametrize('quant,verified', [('Q4_K_M', True), ('Q8_0', True), ('Q8_0', False)])

@@ -1321,7 +1321,10 @@ def check(config,online=True):
     verified=all(good is True for _,good,_ in rows)
     if verified:print('VERIFIED')
     elif any(good is False for _,good,_ in rows):
-        print('NOT VERIFIED: correct failed checks; for local runtime run fungen serve, then fungen check.')
+        if local:
+            print('NOT VERIFIED: correct failed checks; for local runtime run fungen serve, then fungen check.')
+        else:
+            print('NOT VERIFIED: correct failed checks, then run fungen check.')
     else:print('NOT VERIFIED: runtime verification is pending. Run fungen serve, then fungen check.')
     return verified
 
