@@ -29,6 +29,8 @@ FITS = {'laguna-xs-2.1:q4_K_M':'one 24–48 GB GPU','laguna-xs-2.1:q8_0':'one 48
         'laguna-s-2.1:q4_K_M':'one 141 GB GPU or two 80 GB GPUs',
         'laguna-s-2.1:q8_0':'one 141 GB GPU (tight) or two 80 GB GPUs'}
 MIN_CODEX = (0, 155, 1)
+CODE_MODE_HOST = 'codex-code-mode-host'
+CODEX_BINARIES = ('codex', 'bwrap', CODE_MODE_HOST)
 BUNDLE = Path('/opt/fungen')
 # Written by the local branch of setup; the first five are required to serve.
 LOCAL_KEYS = ('model', 'models', 'gpus', 'context', 'port', 'source_models', 'runtime_models', 'serve_model', 'local_codex', 'sge_gpu_memory_complex', 'sge_memory_complex', 'sge_memory_per_slot_gb', 'sge_parallel_environment', 'slurm_gpu_constraint', 'slurm_gpu_memory_gb', 'models_shared_confirmed', 'ollama_llm_library')
@@ -262,11 +264,36 @@ def recent_codex(path):
         return False
 
 
+def code_mode_host(client, codex_home=None):
+    # Codex uses the running executable's directory and prefers managed resources.
+    folder = Path(shutil.which(client) or client).resolve().parent
+    package = folder.parent
+    if codex_home is None:
+        codex_home = Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')
+    releases = codex_home.resolve()/'packages/standalone/releases'
+    if folder.name in ('bin', 'codex-resources') and (package/'codex-package.json').is_file():
+        resource = package/'codex-resources'/CODE_MODE_HOST
+        if (package/'bin').is_dir() and resource.is_file():
+            return resource
+        sibling = package/'bin'/CODE_MODE_HOST
+        if sibling.is_file():
+            return sibling
+    elif folder.is_relative_to(releases):
+        resource = folder/'codex-resources'/CODE_MODE_HOST
+        if resource.is_file():
+            return resource
+    return folder/CODE_MODE_HOST
+
+
+def has_code_mode_host(path):
+    return path.is_file() and os.access(path, os.X_OK)
+
+
 def host_codex():
     candidates = [os.environ.get('FUNGEN_HOST_CODEX'), shutil.which('codex'), str(Path.home()/'.local/bin/codex')]
     candidates += [str(Path(p)/'codex') for p in os.environ.get('PATH', '').split(':') if not p.startswith('/opt/')]
     for p in candidates:
-        if p and not p.startswith('/opt/') and recent_codex(p):
+        if p and not p.startswith('/opt/') and recent_codex(p) and has_code_mode_host(code_mode_host(p)):
             return str(Path(p).absolute())
     return None
 
@@ -333,11 +360,15 @@ def install_host(install):
         stamp.write_text(version)
     install_kernel(install)
     codex = host_codex()
-    if not codex and recent_codex(install/'bin/codex'):codex=str(install/'bin/codex')
+    retained = install/'bin/codex'
+    if not codex and recent_codex(retained) and has_code_mode_host(code_mode_host(retained)):
+        codex = str(retained)
     if codex:
         print(f'Keeping host Codex: {codex}')
     else:
-        for name in ('codex', 'bwrap'):
+        if not has_code_mode_host(bundle/'bin'/CODE_MODE_HOST):
+            raise ValueError('Host installer bundle is missing codex-code-mode-host. Copy an updated bundle: apptainer run fungen.sif')
+        for name in CODEX_BINARIES:
             atomic_copy(bundle/'bin'/name, install/'bin'/name)
         codex = str(install/'bin/codex')
         print('Installed bundled Codex 0.155.1 on the host.')
@@ -667,7 +698,7 @@ def setup(args):
     config['codex'] = install_host(install)
     if backend=='local':
         # The bundled model catalog is versioned with this exact local client.
-        for name in ('codex','bwrap'):
+        for name in CODEX_BINARIES:
             source=BUNDLE/'bin'/name
             if source.is_file():atomic_copy(source,install/'bin'/name)
         config['local_codex']=str(install/'bin/codex')
@@ -1226,7 +1257,12 @@ def check(config,online=True):
         imported=False
     row('operator importable',imported,'Rerun apptainer run fungen.sif.')
     row('skill visible',(Path.home()/'.agents/skills/fungen-operator/SKILL.md').is_file(),'Rerun apptainer run fungen.sif.')
-    row('Codex recent enough',recent_codex(config.get('local_codex',config['codex']) if config['backend']=='local' else config['codex']),'Rerun setup to install bundled Codex 0.155.1.')
+    local = config['backend'] == 'local'
+    client = config.get('local_codex', config['codex']) if local else config['codex']
+    row('Codex recent enough', recent_codex(client), 'Rerun setup to install bundled Codex 0.155.1.')
+    helper = code_mode_host(client, install/'codex' if local else None)
+    row('Codex code-mode host', has_code_mode_host(helper),
+        f'Missing or not executable: {helper}. Repair the host Codex install or rerun setup from an updated bundle.')
     if online:
         url=('https://registry.ollama.ai/v2/library/'+config['model'].replace(':','/manifests/')) if config['backend']=='local' else 'https://api.openai.com/v1/models'
         try:

@@ -158,6 +158,9 @@ def offline_bundle(root):
     for name in ('fungen','fungen-operator'):(root/'venv/bin'/name).write_text('host entrypoint')
     (root/'bin/uv').write_text('uv')
     (root/'bin/codex').write_text('#!/bin/sh\necho codex-cli 0.155.1\n');(root/'bin/codex').chmod(0o755)
+    helper = root/'bin/codex-code-mode-host'
+    helper.touch()
+    helper.chmod(0o755)
 
 
 @pytest.mark.parametrize('kind',['dangling','older','directory','foreign'])
