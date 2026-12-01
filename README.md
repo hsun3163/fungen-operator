@@ -37,6 +37,10 @@ apptainer run fungen.sif
 ~/.fungen/bin/fungen serve && ~/.fungen/bin/fungen codex
 ```
 
+With ChatGPT sign-in, `gpt-6-astra` passed the OpenAI backend shell smoke test.
+The SCC ChatGPT-account test returned `model_not_in_accessible_catalog` for
+`gpt-5` and `gpt-5-codex`.
+
 Options and troubleshooting: [docs/install.md](docs/install.md). Releases: [CHANGELOG.md](CHANGELOG.md).
 
 ## Repository
