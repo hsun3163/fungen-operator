@@ -713,6 +713,20 @@ def test_openai_check_requires_selected_code_mode_host(tmp_path, monkeypatch, ca
         assert output.splitlines()[-1] == 'NOT VERIFIED: correct failed checks, then run fungen check.'
 
 
+
+def test_openai_check_reports_disabled_code_mode_host(tmp_path, monkeypatch, capsys):
+    config = check_config(tmp_path, monkeypatch)
+    config.update(backend='openai', codex=config['local_codex'])
+    monkeypatch.setattr(b, 'run', lambda *a, **k: SimpleNamespace(stdout='code_mode_host stable false\n'))
+    b.write_config(config)
+    assert b.main(['check']) == 1
+    output = capsys.readouterr().out
+    assert 'PASS Codex code-mode host\n' in output
+    assert 'FAIL Codex code-mode host enabled' in output
+    assert 'requires the code-mode host with Codex 0.155.1' in output
+    assert 'fungen serve' not in output
+
+
 @pytest.mark.parametrize('quant,verified', [('Q4_K_M', True), ('Q8_0', True), ('Q8_0', False)])
 def test_check_validates_the_actual_codex_catalog(tmp_path,monkeypatch,capsys,quant,verified):
     c=check_config(tmp_path,monkeypatch)

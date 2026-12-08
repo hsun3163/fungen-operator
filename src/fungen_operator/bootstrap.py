@@ -30,6 +30,9 @@ FITS = {'laguna-xs-2.1:q4_K_M':'one 24–48 GB GPU','laguna-xs-2.1:q8_0':'one 48
         'laguna-s-2.1:q8_0':'one 141 GB GPU (tight) or two 80 GB GPUs'}
 MIN_CODEX = (0, 155, 1)
 CODE_MODE_HOST = 'codex-code-mode-host'
+CODE_MODE_REQUIRED = ('The OpenAI backend requires the code-mode host with Codex 0.155.1. '
+                      'Remove features.code_mode_host=false from Codex config or -c overrides, '
+                      'and remove --disable code_mode_host from the launch arguments.')
 CODEX_BINARIES = ('codex', 'bwrap', CODE_MODE_HOST)
 BUNDLE = Path('/opt/fungen')
 # Written by the local branch of setup; the first five are required to serve.
@@ -287,6 +290,40 @@ def code_mode_host(client, codex_home=None):
 
 def has_code_mode_host(path):
     return path.is_file() and os.access(path, os.X_OK)
+
+
+def code_mode_host_enabled(client, args=()):
+    """Ask Codex whether its configured tool host is disabled."""
+    overrides = []
+    ignore_user_config = False
+    options = iter(args)
+    for arg in options:
+        if arg == '--':
+            break
+        if arg == '--ignore-user-config':
+            ignore_user_config = True
+            continue
+        flag, equal, value = arg.partition('=')
+        if flag.startswith('-c') and not flag.startswith('--') and flag != '-c':
+            flag, equal, value = '-c', '=', arg[2:]
+        if flag in ('-c', '--config', '--enable', '--disable'):
+            value = value if equal else next(options, '')
+            if value:
+                overrides.extend((flag, value))
+    if ignore_user_config:
+        # The exec-only flag leaves the feature at its default unless overridden.
+        overrides[:0] = ['-c', 'features.code_mode_host=true']
+    try:
+        result = run([client, *overrides, 'features', 'list'],
+                     capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        # Codex reports invocation/configuration errors through its normal CLI.
+        return None
+    for line in result.stdout.splitlines():
+        fields = line.split()
+        if fields[:1] == ['code_mode_host'] and fields[-1] in ('true', 'false'):
+            return fields[-1] == 'true'
+    return None
 
 
 def host_codex():
@@ -731,7 +768,10 @@ def setup(args):
         print('OpenAI sign-in on the host: '+shlex.join([config['codex'], 'login', '--device-auth']))
         print('Or set OPENAI_API_KEY in your shell. Credentials stay in Codex home, never the working folder or image.')
     check(config, online=not args.offline_check)
-    print('Installed. Run on the host:\n  '+str(install/'bin/fungen')+' serve\n  '+str(install/'bin/fungen')+' codex')
+    commands = [[str(install/'bin/fungen'), 'codex']]
+    if backend == 'local':
+        commands.insert(0, [str(install/'bin/fungen'), 'serve'])
+    print('Installed. Run on the host:\n  '+'\n  '.join(map(shlex.join, commands)))
     if backend == 'local' and not host_gpu:
         print('No GPU on this host: GPU offload remains unverified until fungen serve starts on the GPU job and fungen check passes. CPU-only model readiness is refused.')
 
@@ -1199,6 +1239,8 @@ def codex(config,args):
         config={**config,'backend':args.backend}
     env = dict(os.environ)
     extra = args.args[1:] if args.args[:1]==['--'] else args.args
+    if config['backend'] == 'openai' and code_mode_host_enabled(config['codex'], extra) is False:
+        raise ValueError(CODE_MODE_REQUIRED)
     root_overrides=[]
     while extra[:1] in (['-c'],['--config']):
         if len(extra)<2: raise ValueError('Codex --config requires KEY=VALUE.')
@@ -1263,6 +1305,8 @@ def check(config,online=True):
     helper = code_mode_host(client, install/'codex' if local else None)
     row('Codex code-mode host', has_code_mode_host(helper),
         f'Missing or not executable: {helper}. Repair the host Codex install or rerun setup from an updated bundle.')
+    if not local and (enabled := code_mode_host_enabled(client)) is not None:
+        row('Codex code-mode host enabled', enabled, CODE_MODE_REQUIRED)
     if online:
         url=('https://registry.ollama.ai/v2/library/'+config['model'].replace(':','/manifests/')) if config['backend']=='local' else 'https://api.openai.com/v1/models'
         try:
