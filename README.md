@@ -34,12 +34,18 @@ Schedulers validated live: LSF. SGE was validated by an outside user on the prev
 apptainer pull fungen.sif oras://ghcr.io/hsun3163/fungen-operator:latest
 apptainer run fungen.sif
 ~/.fungen/python/bin/python3 -m fungen_operator.bootstrap setup --install "$HOME/.fungen" --image "$PWD/fungen.sif" --runtime apptainer
-~/.fungen/bin/fungen serve && ~/.fungen/bin/fungen codex
+~/.fungen/bin/fungen check
+~/.fungen/bin/fungen codex
 ```
 
-With ChatGPT sign-in, `gpt-6-astra` passed the OpenAI backend shell smoke test.
-The SCC ChatGPT-account test returned `model_not_in_accessible_catalog` for
-`gpt-5` and `gpt-5-codex`.
+For the local backend, run `fungen serve` before the check and launch.
+The OpenAI backend needs no Codex `config.toml`. With bundled Codex 0.155.1,
+it requires an executable `codex-code-mode-host` next to `codex`. Keep `features.code_mode_host` enabled.
+
+With ChatGPT sign-in, `gpt-6-astra`, `gpt-5.6-terra` and `gpt-5.6-sol` passed
+the OpenAI shell smoke test on both SIF and Linux host bundle installs.
+The SCC ChatGPT-account catalog excluded `gpt-5` and `gpt-5-codex`
+(`model_not_in_accessible_catalog`). Available models follow your account catalog.
 
 Options and troubleshooting: [docs/install.md](docs/install.md). Releases: [CHANGELOG.md](CHANGELOG.md).
 

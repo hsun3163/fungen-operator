@@ -30,7 +30,8 @@ With `fungen.sif`, copy the installer, then configure and launch on the host:
 ```bash
 apptainer run fungen.sif
 ~/.fungen/python/bin/python3 -m fungen_operator.bootstrap setup --install "$HOME/.fungen" --image "$PWD/fungen.sif" --runtime apptainer
-~/.fungen/bin/fungen serve && ~/.fungen/bin/fungen codex
+~/.fungen/bin/fungen check
+~/.fungen/bin/fungen codex
 ```
 
 Use `singularity` in place of `apptainer` on Minerva. The portable form of the
@@ -39,6 +40,22 @@ that disable home mounts (`--contain` or a site configuration). Setup checks mou
 An install folder outside home is made visible the same way with `--bind FOLDER:FOLDER`.
 Local builds, acceptance and the publication of a given build are recorded in
 [container/VALIDATION.md](https://github.com/hsun3163/fungen-operator-archive/blob/main/container/VALIDATION.md).
+
+If your administrator provides the extracted offline host bundle, place its
+contents (`bin`, `python`, `wheels` and `skills`) in the destination and
+run setup directly on Linux. For example, with an extracted bundle in
+`$INSTALL` on shared storage:
+
+```bash
+"$INSTALL/python/bin/python3" -m fungen_operator.bootstrap setup --non-interactive \
+  --install "$INSTALL" --scheduler slurm --backend openai --add-path no
+export PATH="$INSTALL/bin:$PATH"
+fungen check
+fungen codex
+```
+
+This uses the same offline assets as the image bootstrap. OpenAI setup and
+launch can run on the host without Apptainer or Singularity.
 
 Try the distribution on Minerva with the [try-out notebook](https://github.com/hsun3163/fungen-operator-archive/blob/main/examples/try_fungen_operator.ipynb).
 
@@ -136,7 +153,23 @@ Unchanged files are kept, and changed binaries are replaced atomically so a
 running host client retains its existing executable mapping.
 The PATH line is appended only after an explicit `yes`.
 
-For the OpenAI backend, use `fungen codex` after sign-in; skip `fungen serve`.
+For the local backend, run `fungen serve` before the check and launch.
+For OpenAI, sign in and run `fungen check`, then `fungen codex`.
+The bundled Codex 0.155.1 requires an executable `codex-code-mode-host`
+next to `codex` in `<install>/bin`. When setup retains an existing Codex
+installation, the helper comes from that client's installation. Keep
+`features.code_mode_host` at its enabled default. Remove
+`-c features.code_mode_host=false` or `--disable code_mode_host` from the
+launch command and remove a saved `code_mode_host = false` under `[features]`
+if `fungen check` reports that the host is disabled.
+
+OpenAI works without a Codex `config.toml` in the user's Codex home
+(`$CODEX_HOME` or `~/.codex`) or the install directory. Setup stores the backend,
+install path and scheduler in `$XDG_CONFIG_HOME/fungen/config.toml` (default
+`~/.config/fungen/config.toml`). At launch Fungen passes operator instructions
+and, when requested, the deployment MCP connection as CLI overrides. With
+ChatGPT sign-in, the usual Codex home supplies authentication and Codex selects
+the model from the account catalog unless you pass `-m MODEL`.
 Setup prints `codex login --device-auth` for headless
 sign-in. You may instead set `OPENAI_API_KEY` in your shell. The launcher passes
 the key through the environment; it never writes it to a configuration, image
@@ -300,7 +333,7 @@ recoveries and 0/24 null calls. Controller job: **281128220 DONE**. Native evide
 and host-suite results are in `temp_reference/codex_workflow_20261106/report.md`.
 
 Troubleshooting mirrors `fungen check`, which reports PASS, FAIL or PENDING.
-A fresh installation has PENDING runtime rows and an overall **NOT VERIFIED**
+A fresh local installation has PENDING runtime rows and an overall **NOT VERIFIED**
 result with a nonzero exit status. Run `fungen serve`, then `fungen check`.
 Recorded scheduler failures, unreachable endpoints and failed API observations
 are failures. Empty or wrong-model GPU observations also block readiness.
@@ -313,6 +346,8 @@ endpoint and selected-model GPU observation.
 | Install on PATH | Add `export PATH="$HOME/.fungen/bin:$PATH"` or confirm the setup PATH prompt. |
 | Operator importable / skill visible | Rerun `apptainer run fungen.sif`. |
 | Codex recent enough | Rerun setup to install the bundled client. |
+| Codex code-mode host | Repair the selected host Codex installation or rerun setup with an updated Fungen bundle. |
+| Codex code-mode host enabled | Remove the Codex feature disable override and rerun `fungen check`. |
 | Internet reachable | Download on a login node or another machine; rerun with `--download no --models-dir FOLDER`. |
 | Local backend assets | Rerun local setup to restore the pinned host client, shipped catalog, complete model and matching serve script. |
 | Model present | Rerun with `--download yes` to resume. |
@@ -331,7 +366,9 @@ Developer material: [build recipe](../container/README.md), [image specification
 
 Codex, the operator, tests and workflows execute on the host. The image runs
 `serve` and `download`; its default entrypoint copies/installs the host bundle.
-The image build context excludes `tests/`.
+The image build context excludes `tests/`. The pip and uv package install
+commands install the Python project. The offline host setup supplies Codex,
+its code-mode host and the skill, and writes the Fungen settings.
 
 Activate a host environment providing **htslib** (`bgzip` and `tabix`), **SoS**
 and **sos-pbs** on PATH. For example, install these tools with
