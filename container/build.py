@@ -137,6 +137,7 @@ def archive_rootfs(rootfs, output):
                 return info
             archive.add(child, arcname=child.name, recursive=True, filter=image_owner)
     digest = hashlib.file_digest(layer.open("rb"), "sha256").hexdigest()
+    source = json.loads((rootfs/"opt/fungen-operator/container/source.json").read_text())
     config = {"architecture": "amd64", "os": "linux",
               "config": {"Env": [
                   "PATH=/opt/python/bin:/opt/agent/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
@@ -146,7 +147,9 @@ def archive_rootfs(rootfs, output):
                   "WorkingDir": "/workspace",
                   "Entrypoint": ["/opt/python/bin/python3", "/opt/fungen-operator/container/fungen.py"],
                   "Cmd": ["setup"],
-                  "Labels": {"org.opencontainers.image.base.name": "ollama/ollama:0.40.6"}},
+                  "Labels": {"org.opencontainers.image.base.name": "ollama/ollama:0.40.6",
+                             "org.opencontainers.image.version": source["version"],
+                             "org.opencontainers.image.revision": source["commit"]}},
               "rootfs": {"type": "layers", "diff_ids": ["sha256:" + digest]}}
     with tarfile.open(output, "w", copybufsize=1024 * 1024) as archive:
         archive.add(layer, arcname="layer.tar")

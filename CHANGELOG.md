@@ -11,7 +11,7 @@ Release records through 1.2.1 are in
 [fungen-operator-archive](https://github.com/hsun3163/fungen-operator-archive),
 the history of this repository before 2026-11-22.
 
-## [1.2.2] - 2026-12-10
+## [1.2.3] - 2026-12-10
 
 ### Fixed
 
@@ -266,7 +266,7 @@ selected-model GPU offload and final health verification passed. Publication and
 Drive hashes match the SIF above. [7b816f4] records acceptance. Host regression
 clients simulate SGE/Slurm; live site allocation remained unverified.
 
-[1.2.2]: https://github.com/hsun3163/fungen-operator/releases/tag/v1.2.2
+[1.2.3]: https://github.com/hsun3163/fungen-operator/releases/tag/v1.2.3
 [1.2.1]: https://github.com/hsun3163/fungen-operator-archive/releases/tag/v1.2.1
 [1.2.0]: https://github.com/hsun3163/fungen-operator-archive/releases/tag/v1.2.0
 [1.1.0]: https://github.com/hsun3163/fungen-operator-archive/releases/tag/v1.1.0
