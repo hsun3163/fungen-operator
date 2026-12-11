@@ -284,8 +284,8 @@ runtime contract.
 Setup registers the **Fungen Operator** Jupyter kernel using the installed host
 Python, so these cells import the operator even when Jupyter itself uses another environment.
 Resume with `--step workflow|software|reference|scheduler|fixture|test|handoff`.
-Mamba is the required route, using hash-pinned Miniforge 26.7.2-0 and the bundled version-pinned environment with its 800-package hash lock.
-The runtime dependency susieR is pinned to 0.16.6 for pecotmr 0.9.5.
+Mamba is the required route, using hash-pinned Miniforge 26.7.2-0 and the bundled version-pinned environment with its 806-package hash lock.
+The runtime dependency susieR is pinned to 0.16.6 for pecotmr 0.9.6.
 The existing LSF software installer consumes that explicit lock. Regenerate it only
 when package pins change, using the YAML's channels in their declared order even
 when site/user condarc files configure strict channel priority:
