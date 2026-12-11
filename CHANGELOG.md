@@ -7,9 +7,21 @@ their embedded package version remains 0.1.0. A release commit can follow the
 image source commit with validation-only documentation. SHA-256 below identifies
 the SIF bytes; the registry manifest digest identifies its ORAS descriptor.
 GHCR repository: `ghcr.io/hsun3163/fungen-operator`.
-Commits, tags and releases below are in
+Release records through 1.2.1 are in
 [fungen-operator-archive](https://github.com/hsun3163/fungen-operator-archive),
 the history of this repository before 2026-11-22.
+
+## [1.2.2] - 2026-12-10
+
+### Fixed
+
+- Bundle and verify `codex-code-mode-host` for OpenAI tool execution. The BU SCC
+  (SGE) and Columbia (Slurm on AWS, Lustre, custom install prefix) reports
+  identified a missing executable after installation.
+- Report a disabled Codex code-mode host at check and launch, and show the serve
+  hint only for local backends.
+- Replace the retired pecotmr 0.9.5 archive with the locked 0.9.6 build and its
+  runtime dependencies for guided xQTL setup.
 
 ## [1.2.1] - 2026-11-17
 
@@ -254,6 +266,7 @@ selected-model GPU offload and final health verification passed. Publication and
 Drive hashes match the SIF above. [7b816f4] records acceptance. Host regression
 clients simulate SGE/Slurm; live site allocation remained unverified.
 
+[1.2.2]: https://github.com/hsun3163/fungen-operator/releases/tag/v1.2.2
 [1.2.1]: https://github.com/hsun3163/fungen-operator-archive/releases/tag/v1.2.1
 [1.2.0]: https://github.com/hsun3163/fungen-operator-archive/releases/tag/v1.2.0
 [1.1.0]: https://github.com/hsun3163/fungen-operator-archive/releases/tag/v1.1.0
