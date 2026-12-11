@@ -95,11 +95,10 @@ image acceptance separately in [VALIDATION.md](https://github.com/hsun3163/funge
 ## Operator release tags
 
 Operator semantic versions are independent of the Ollama/Codex component pins.
-Annotated Git tags `v1.0.0`, `v1.1.0`, `v1.2.0`, and `v1.2.1` identify release commits;
+Annotated Git tags `v1.0.0`, `v1.1.0`, `v1.2.0`, `v1.2.1`, and `v1.2.3` identify release commits;
 GitHub releases contain the corresponding [CHANGELOG](../CHANGELOG.md) entry.
-The immutable GHCR tags for this release are `1.2.1` and
-`1.2.1-ollama0.40.6-codex0.155.1`. The component-only
-`ollama0.40.6-codex0.155.1` and `latest` tags move to the accepted release.
+The immutable GHCR tag for this release is `1.2.3`. The `latest` tag moves
+to the accepted release.
 Existing version tags must never be repointed to different bytes. Historical
 `1.0.0` and `1.1.0` tags refer to their original registry manifests; if an original
 manifest is unavailable, the changelog records that fact without a rebuilt substitute.
@@ -110,13 +109,12 @@ that value and the build context records the value from the captured source blob
 in `source.json` beside the image source commit. The changelog and validation
 record distinguish image source commits from later release documentation commits.
 
-For release 1.2.1, publish all four tags through the native publisher:
+Publish the version and latest tags through the native publisher.
 
 ```bash
-python3 container/publish.py "$SIF_PATH" 1.2.1 \
-  1.2.1-ollama0.40.6-codex0.155.1 ollama0.40.6-codex0.155.1 latest \
+python3 container/publish.py "$SIF_PATH" 1.2.3 latest \
   --output "$EVIDENCE_DIR/publish.json"
-singularity pull fungen.sif oras://ghcr.io/hsun3163/fungen-operator:1.2.1
+singularity pull fungen.sif oras://ghcr.io/hsun3163/fungen-operator:1.2.3
 ```
 
 Keep package visibility and repository settings unchanged.

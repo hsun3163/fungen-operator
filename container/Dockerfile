@@ -1,5 +1,6 @@
 FROM ollama/ollama:0.40.6
 LABEL org.opencontainers.image.title="Fungen Operator" \
+      org.opencontainers.image.version="1.2.3" \
       org.opencontainers.image.description="Ollama 0.40.6, Fungen Operator, Codex 0.155.1; external model storage"
 # An allowlisted context, made by build.py, prevents private workspace material
 # from entering even the build context. The same install path serves both builds.

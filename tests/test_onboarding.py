@@ -135,9 +135,9 @@ def test_software_install_uses_frozen_lock_and_detects_lock_changes(tmp_path,mon
 def test_runtime_susier_requirement_is_pinned_in_both_specs():
     environment=yaml.safe_load((o.RESOURCES/'xqtl-mamba.yaml').read_text())
     assert o.COMMIT=='e1095f6354da6a4d2c43ef812eeb099a19fe93d2'
-    assert 'r-pecotmr=0.9.5' in environment['dependencies']
-    assert '/r-pecotmr-0.9.5-' in (o.RESOURCES/'xqtl-linux-64.lock').read_text()
-    assert sum(line.startswith('https://') for line in (o.RESOURCES/'xqtl-linux-64.lock').read_text().splitlines())==800
+    assert 'r-pecotmr=0.9.6' in environment['dependencies']
+    assert '/r-pecotmr-0.9.6-' in (o.RESOURCES/'xqtl-linux-64.lock').read_text()
+    assert sum(line.startswith('https://') for line in (o.RESOURCES/'xqtl-linux-64.lock').read_text().splitlines())==806
     assert 'r-susier=0.16.6' in environment['dependencies']
     assert '/r-susier-0.16.6-' in (o.RESOURCES/'xqtl-linux-64.lock').read_text()
 

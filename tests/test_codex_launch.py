@@ -62,6 +62,47 @@ def test_openai_uses_host_codex_home_and_default_login(tmp_path,monkeypatch):
     assert 'CODEX_OSS_BASE_URL' not in env
 
 
+
+@pytest.mark.parametrize('flags', [
+    ['-c', 'features.code_mode_host=false'],
+    ['--config=features.code_mode_host=false'],
+    ['--disable', 'code_mode_host'],
+    ['--disable=code_mode_host'],
+    ['exec', '--disable', 'code_mode_host', 'hello'],
+])
+def test_openai_launch_blocks_disabled_host_in_pinned_client(tmp_path, monkeypatch, capsys, flags):
+    client = os.environ.get('FUNGEN_TEST_CODEX') or shutil.which('codex')
+    assert client, 'Set FUNGEN_TEST_CODEX to bundled Codex 0.155.1'
+    Path(os.environ['CODEX_HOME']).mkdir()
+    b.write_config({'install': str(tmp_path), 'backend': 'openai', 'codex': client})
+    monkeypatch.setattr(b.os, 'execvpe', lambda *a: pytest.fail('launched with the host disabled'))
+    assert b.main(['codex', '--', *flags]) == 1
+    assert 'requires the code-mode host with Codex 0.155.1' in capsys.readouterr().err
+
+
+def test_openai_launch_without_codex_config_in_pinned_client(tmp_path, monkeypatch):
+    client = os.environ.get('FUNGEN_TEST_CODEX') or shutil.which('codex')
+    assert client, 'Set FUNGEN_TEST_CODEX to bundled Codex 0.155.1'
+    codex_config = Path(os.environ['CODEX_HOME'])/'config.toml'
+    Path(os.environ['CODEX_HOME']).mkdir()
+    b.write_config({'install': str(tmp_path), 'backend': 'openai', 'codex': client})
+    monkeypatch.delenv('OPENAI_API_KEY', raising=False)
+    captured = []
+    monkeypatch.setattr(b.os, 'execvpe', lambda *a: captured.append(a))
+    b.main(['codex', '--', 'exec', 'List files'])
+    assert captured[0][1] == [client, *developer(tmp_path), 'exec', 'List files']
+    assert captured[0][2]['CODEX_HOME'] == str(codex_config.parent)
+    assert not codex_config.exists()
+    assert not (tmp_path/'codex/config.toml').exists()
+    assert b.config_path().is_file()
+
+    codex_config.write_text('[features]\ncode_mode_host = false\n')
+    assert b.main(['codex', '--', 'exec', 'List files']) == 1
+    assert len(captured) == 1
+    b.main(['codex', '--', '-c', 'features.code_mode_host=true', 'exec', 'List files'])
+    assert len(captured) == 2
+
+
 def test_openai_api_key_selects_responses_provider(tmp_path,monkeypatch):
     monkeypatch.setenv('OPENAI_API_KEY','unit-test-placeholder')
     captured=[];monkeypatch.setattr(b.os,'execvpe',lambda *a:captured.append(a))

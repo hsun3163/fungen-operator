@@ -392,6 +392,7 @@ https://conda.anaconda.org/conda-forge/linux-64/pyzmq-27.3.0-py311hcbe55da_0.con
 https://conda.anaconda.org/conda-forge/linux-64/qhull-2020.2-haf43d43_6.conda#578b0450481e846a6f3532c5f19deb83
 https://conda.anaconda.org/dnachun/noarch/qtl-0.1.10-pyh4616a5c_0.conda#4524d0ace2ef55283626c03d42b91050
 https://conda.anaconda.org/conda-forge/noarch/r-abind-1.4_8-r45hc72bb7e_1.conda#dde4691fe168112a90efba6aaa08f13d
+https://conda.anaconda.org/dnachun/noarch/r-adaptmcmc-1.5-hcb2b57d_0.conda#31c7cf17310f820eeaba23bb96d685f6
 https://conda.anaconda.org/dnachun/noarch/r-amr-3.0.1-r45h8545151_0.conda#8c8825c1c5fb9c20cd9cee39bef3e59b
 https://conda.anaconda.org/conda-forge/linux-64/r-archive-1.1.13-r45h38c94ff_2.conda#99301347fff894b2a11877b53644e788
 https://conda.anaconda.org/conda-forge/noarch/r-argparser-0.7.2-r45hc72bb7e_2.conda#21072ce41cace2467ca135f4fcfcc5bd
@@ -519,6 +520,7 @@ https://conda.anaconda.org/conda-forge/noarch/r-httr-1.4.9-r45hacb3a79_0.conda#d
 https://conda.anaconda.org/conda-forge/noarch/r-httr2-1.3.0-r45hc72bb7e_0.conda#b240e3c0e61de35f1f43729f4ea2888e
 https://conda.anaconda.org/conda-forge/noarch/r-ids-1.0.1-r45hc72bb7e_5.conda#94596a1c79c2650346cc208ac5131664
 https://conda.anaconda.org/conda-forge/linux-64/r-igraph-2.3.3-r45hf411e2a_0.conda#758fda803d1bfa7c996756cc1ecc3a20
+https://conda.anaconda.org/conda-forge/linux-64/r-intervals-0.15.5-r45h3697838_2.conda#c391662160d40b28aed82b816fe340d5
 https://conda.anaconda.org/conda-forge/noarch/r-invgamma-1.2-r45hc72bb7e_1.conda#232a7857f7f21ffc0e9136ce0cd55a62
 https://conda.anaconda.org/conda-forge/linux-64/r-ipred-0.9_15-r45h54b55ab_2.conda#3026e00ad9eead1acf371d94a317496e
 https://conda.anaconda.org/conda-forge/linux-64/r-irlba-2.4.1-r45h235e1a0_0.conda#e9d20cb1e28c38bc634b4d8b0ea25c5e
@@ -575,7 +577,7 @@ https://conda.anaconda.org/conda-forge/noarch/r-optparse-1.7.5-r45hc72bb7e_2.con
 https://conda.anaconda.org/conda-forge/noarch/r-otel-0.2.0-r45hc72bb7e_1.conda#560abd550c097e0d0af2e201b335f53d
 https://conda.anaconda.org/conda-forge/linux-64/r-parallelly-1.50.0-r45hddc5280_0.conda#f5532f22613482a5ca2c51fa2b396ec7
 https://conda.anaconda.org/conda-forge/noarch/r-pbapply-1.7_4-r45hc72bb7e_1.conda#f5091bef934c9042338c91e98ed72bca
-https://conda.anaconda.org/dnachun/linux-64/r-pecotmr-0.9.5-r45h0489aeb_0.conda#5d7fe76f0594b8c1915c9aea0acb5604
+https://conda.anaconda.org/dnachun/linux-64/r-pecotmr-0.9.6-r45h0489aeb_0.conda#f660415ca12820d1652227066c4380b5
 https://conda.anaconda.org/conda-forge/linux-64/r-pgenlibr-0.7.0-r45hb6d5b32_0.conda#9fa7dd8beeb2dc5e1d3f08957a1aa298
 https://conda.anaconda.org/conda-forge/noarch/r-pillar-1.11.1-r45hc72bb7e_0.conda#807ef77a70fc5156f830d6c683d07a29
 https://conda.anaconda.org/conda-forge/noarch/r-pkgconfig-2.0.3-r45hc72bb7e_5.conda#40a5fdd06c7e7880758a021cf2df6c12
@@ -604,6 +606,7 @@ https://conda.anaconda.org/conda-forge/noarch/r-r.oo-1.27.1-r45hc72bb7e_1.conda#
 https://conda.anaconda.org/conda-forge/noarch/r-r.utils-2.13.0-r45hc72bb7e_1.conda#3e01265486a11af09548f143dd5c20f8
 https://conda.anaconda.org/conda-forge/noarch/r-r6-2.6.1-r45hc72bb7e_1.conda#750802806d7d640c286ed8491bb395dc
 https://conda.anaconda.org/conda-forge/linux-64/r-ragg-1.5.2-r45h9f1dc4d_0.conda#3bbbc6a7401baca55f71a2811bee0aef
+https://conda.anaconda.org/dnachun/linux-64/r-ramcmc-0.1.2-h0489aeb_0.conda#cbcd38feb7e45a768cfbf7f720238c2f
 https://conda.anaconda.org/conda-forge/linux-64/r-randomforest-4.7_1.2-r45heaba542_1.conda#b883f0775500c492e00f4610561cef1b
 https://conda.anaconda.org/conda-forge/linux-64/r-rappdirs-0.3.4-r45h54b55ab_0.conda#9fa763ece102dca3e50892bad36896ff
 https://conda.anaconda.org/conda-forge/noarch/r-rcolorbrewer-1.1_3-r45h785f33e_4.conda#d8fa238420cb6de47d463b7345a761eb
@@ -611,6 +614,7 @@ https://conda.anaconda.org/conda-forge/linux-64/r-rcpp-1.1.2-r45h3697838_0.conda
 https://conda.anaconda.org/conda-forge/linux-64/r-rcpparmadillo-15.6.2_1-r45h1fcd065_0.conda#7cdd9724e653a635fa219b22bb2923cc
 https://conda.anaconda.org/conda-forge/linux-64/r-rcppdpr-0.1.10-r45ha79acf2_1.conda#fb7d27032d57e716b4b70378ff974912
 https://conda.anaconda.org/conda-forge/linux-64/r-rcppeigen-0.3.4.0.2-r45h3704496_1.conda#743927aa75562d9a53b8fda4777bdf93
+https://conda.anaconda.org/conda-forge/linux-64/r-rcppensmallen-0.3.11.0.1-r45h1fcd065_1.conda#f48945413678dc2987854f11cf091d51
 https://conda.anaconda.org/conda-forge/linux-64/r-rcppgsl-0.3.14-r45h90a5ac9_0.conda#622e2466715570712f926e2b4eac723d
 https://conda.anaconda.org/conda-forge/linux-64/r-rcppparallel-5.1.11_2-r45heb10100_1.conda#4e3604a3a4498dcc6d7f924797c18637
 https://conda.anaconda.org/conda-forge/noarch/r-rcppprogress-0.4.2-r45hc72bb7e_5.conda#478ea38b2230182820a45edeb0a67482
@@ -647,6 +651,7 @@ https://conda.anaconda.org/conda-forge/noarch/r-rvest-1.0.5-r45hc72bb7e_1.conda#
 https://conda.anaconda.org/conda-forge/linux-64/r-s7-0.2.2-r45h54b55ab_0.conda#598ca5290f9be9b22804436295471201
 https://conda.anaconda.org/conda-forge/linux-64/r-sass-0.4.10-r45h3697838_1.conda#a3ccf52eefa448628535ee758c5a8a37
 https://conda.anaconda.org/conda-forge/noarch/r-scales-1.4.0-r45hc72bb7e_1.conda#8bc81cc6fd130cef963bc9e082726a14
+https://conda.anaconda.org/dnachun/linux-64/r-selectiveinference-1.2.5-h0489aeb_0.conda#d8f36d92fe4a72348019e125ddddfa00
 https://conda.anaconda.org/conda-forge/noarch/r-selectr-0.6_0-r45hc72bb7e_0.conda#1e4dfbda9f1e0fa6b7d06d051b414966
 https://conda.anaconda.org/conda-forge/noarch/r-shape-1.4.6.1-r45ha770c72_2.conda#9f062131995e818b7bcf8fe65d3f4424
 https://conda.anaconda.org/conda-forge/linux-64/r-sitmo-2.0.2-r45h3697838_4.conda#00774e468db4756b83e2a44b3cfb3f4d
@@ -656,6 +661,7 @@ https://conda.anaconda.org/conda-forge/noarch/r-snow-0.4_4-r45hc72bb7e_4.conda#9
 https://conda.anaconda.org/conda-forge/linux-64/r-softimpute-1.4_3-r45heaba542_1.conda#098092977ba087c3df4e08ac6724f51f
 https://conda.anaconda.org/conda-forge/linux-64/r-spam-2.11_4-r45h2ddecb4_0.conda#83f278d9b4568f5667caf9efd18e9052
 https://conda.anaconda.org/conda-forge/linux-64/r-sparsem-1.84_2-r45heaba542_1.conda#f86fe6733782bdaa3e222f5e17b3ff99
+https://conda.anaconda.org/dnachun/linux-64/r-sparsevb-0.1.1-h0489aeb_0.conda#63030a184b4715e763c1de0e5fa114a7
 https://conda.anaconda.org/conda-forge/linux-64/r-sparsevctrs-0.3.6-r45h54b55ab_0.conda#81c927f4602a8f849d4117b0766f863a
 https://conda.anaconda.org/conda-forge/noarch/r-spatest-3.1.2-r45hc72bb7e_4.conda#eea10405e6b64422b7cec50b499ab64c
 https://conda.anaconda.org/conda-forge/noarch/r-squarem-2026.1-r45hc72bb7e_0.conda#b8a3906de179464adc9e2dcf005cfeaf

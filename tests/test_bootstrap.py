@@ -1,5 +1,7 @@
 """Host/image separation and installer storage/scheduler contracts."""
 import json
+import os
+import shutil
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock,Mock
@@ -108,6 +110,31 @@ def test_busy_port():
 def test_codex_version(version,expected,monkeypatch):
     monkeypatch.setattr(b,'run',lambda *a,**k:SimpleNamespace(stdout=version))
     assert b.recent_codex('/host/codex')==expected
+
+
+@pytest.mark.parametrize('layout', ['sibling', 'package', 'missing', 'non-executable'])
+def test_host_codex_requires_its_code_mode_host(tmp_path, monkeypatch, layout):
+    package = tmp_path/'package'
+    binary = package/'bin'/'codex'
+    binary.parent.mkdir(parents=True)
+    binary.touch()
+    binary.chmod(0o755)
+    link = tmp_path/'codex'
+    link.symlink_to(binary)
+    helper = binary.parent/'codex-code-mode-host'
+    if layout == 'package':
+        (package/'codex-package.json').touch()
+        helper = package/'codex-resources'/helper.name
+        helper.parent.mkdir()
+    if layout != 'missing':
+        helper.touch()
+        if layout != 'non-executable':
+            helper.chmod(0o755)
+    monkeypatch.setenv('FUNGEN_HOST_CODEX', str(link))
+    monkeypatch.setenv('PATH', str(tmp_path))
+    monkeypatch.setattr(b.Path, 'home', lambda: tmp_path)
+    monkeypatch.setattr(b, 'recent_codex', lambda _: True)
+    assert b.host_codex() == (str(link) if layout in ('sibling', 'package') else None)
 
 
 def test_advanced_context_preserves_source_store(tmp_path,monkeypatch):
@@ -483,6 +510,11 @@ def check_config(tmp_path,monkeypatch):
     monkeypatch.setenv('PATH',str(tmp_path/'bin'));monkeypatch.setattr(b.Path,'home',lambda:tmp_path)
     skill=tmp_path/'.agents/skills/fungen-operator/SKILL.md';skill.parent.mkdir(parents=True);skill.write_text('skill')
     c=backend_config(tmp_path,monkeypatch,backend='local');c['scheduler']='sge'
+    c['local_codex'] = str(tmp_path/'bin/codex')
+    helper = tmp_path/'bin/codex-code-mode-host'
+    helper.parent.mkdir()
+    helper.touch()
+    helper.chmod(0o755)
     # The shared backend fixture simulates Codex --version, so return real SGE
     # complex data for the newly required native discovery command as well.
     version_run=b.run
@@ -518,11 +550,11 @@ def test_check_requires_runtime_evidence(tmp_path,monkeypatch,capsys,scenario,se
     (tmp_path/'serve.123.log').write_text('fungen: old failure\nCUDA driver failure\n')
     assert b.check(c) is ok
     out=capsys.readouterr().out.splitlines()
-    assert all(x.startswith('PASS') for x in out[:10])
-    assert out[10].startswith(server+' server reachable') and out[11].startswith(gpu+' GPU offload')
+    assert all(x.startswith('PASS') for x in out[:11])
+    assert out[11].startswith(server+' server reachable') and out[12].startswith(gpu+' GPU offload')
     assert out[-1]==('VERIFIED' if ok else 'NOT VERIFIED: runtime verification is pending. Run fungen serve, then fungen check.' if scenario in ('fresh','pending') else 'NOT VERIFIED: correct failed checks; for local runtime run fungen serve, then fungen check.')
     if not ok:assert 'fungen serve, then fungen check' in out[-1]
-    if scenario=='ps_error':assert 'GPU status retrieval failed: native connection failed' in out[11]
+    if scenario=='ps_error':assert 'GPU status retrieval failed: native connection failed' in out[12]
 
 
 @pytest.mark.parametrize('content',[None,'invalid mountinfo','1 0 0:1 / / rw - overlay overlay rw\n'])
@@ -625,11 +657,16 @@ def test_host_setup_reuses_the_copied_bundle(tmp_path, monkeypatch):
         (install/name).mkdir(parents=True, exist_ok=True)
     (install/'python/bin/python3').symlink_to(sys.executable)
     (install/'venv/bin/python').symlink_to(sys.executable)
+    for name in ('fungen', 'fungen-operator'):
+        (install/'venv/bin'/name).touch()
     (install/'wheels/operator-1-py3-none-any.whl').write_bytes(b'retained offline wheel')
     (install/'skills/fungen-operator/SKILL.md').write_text('host skill')
     (install/'bin/uv').write_text('retained uv')
     client=install/'bin/codex'
     client.write_text('#!/bin/sh\necho codex-cli 0.155.1\n'); client.chmod(0o755)
+    helper = client.with_name('codex-code-mode-host')
+    helper.write_text('retained helper')
+    helper.chmod(0o755)
     identity=hashlib.sha256(b'retained offline wheelhost skill').hexdigest()
     (install/'bundle.sha256').write_text(identity)
     monkeypatch.setattr(b, 'BUNDLE', tmp_path/'no-image')
@@ -642,6 +679,52 @@ def test_host_setup_reuses_the_copied_bundle(tmp_path, monkeypatch):
     assert (install/'bundle.sha256').read_text()==identity
     with pytest.raises(ValueError, match='Host installer bundle is incomplete'):
         b.install_host(home/'empty')
+
+    bundle = tmp_path/'bundle'
+    for name in ('python', 'wheels', 'skills'):
+        shutil.copytree(install/name, bundle/name, symlinks=True)
+    (bundle/'bin').mkdir()
+    for name in ('codex', 'bwrap', 'codex-code-mode-host', 'uv'):
+        asset = bundle/'bin'/name
+        asset.write_text('bundled '+name)
+        asset.chmod(0o755)
+    helper.rename(helper.with_suffix('.old'))
+    monkeypatch.setattr(b, 'BUNDLE', bundle)
+    assert b.install_host(install)==str(client)
+    assert helper.read_text()=='bundled codex-code-mode-host'
+    assert os.access(helper, os.X_OK)
+
+
+@pytest.mark.parametrize('executable', [True, False])
+def test_openai_check_requires_selected_code_mode_host(tmp_path, monkeypatch, capsys, executable):
+    config = check_config(tmp_path, monkeypatch)
+    config['backend'] = 'openai'
+    config['codex'] = str(tmp_path/'openai/codex')
+    helper = Path(config['codex']).with_name('codex-code-mode-host')
+    if executable:
+        helper.parent.mkdir()
+        helper.touch()
+        helper.chmod(0o755)
+    assert b.check(config) is executable
+    output = capsys.readouterr().out
+    assert ('PASS' if executable else 'FAIL') + ' Codex code-mode host' in output
+    if not executable:
+        assert str(helper) in output
+        assert output.splitlines()[-1] == 'NOT VERIFIED: correct failed checks, then run fungen check.'
+
+
+
+def test_openai_check_reports_disabled_code_mode_host(tmp_path, monkeypatch, capsys):
+    config = check_config(tmp_path, monkeypatch)
+    config.update(backend='openai', codex=config['local_codex'])
+    monkeypatch.setattr(b, 'run', lambda *a, **k: SimpleNamespace(stdout='code_mode_host stable false\n'))
+    b.write_config(config)
+    assert b.main(['check']) == 1
+    output = capsys.readouterr().out
+    assert 'PASS Codex code-mode host\n' in output
+    assert 'FAIL Codex code-mode host enabled' in output
+    assert 'requires the code-mode host with Codex 0.155.1' in output
+    assert 'fungen serve' not in output
 
 
 @pytest.mark.parametrize('quant,verified', [('Q4_K_M', True), ('Q8_0', True), ('Q8_0', False)])
