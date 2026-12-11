@@ -120,6 +120,7 @@ def add_json(archive, name, data):
 
 
 def archive_rootfs(rootfs, output):
+    source = json.loads((rootfs / "opt/fungen-operator/container/source.json").read_text())
     layer = output.with_suffix(".layer.tar")
     with tarfile.open(layer, "w", copybufsize=1024 * 1024) as archive:
         temporary=tarfile.TarInfo("tmp"); temporary.type=tarfile.DIRTYPE; temporary.mode=0o1777
