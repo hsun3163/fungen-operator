@@ -12,7 +12,7 @@ The current build targets Linux x86-64 with Apptainer/Singularity. The local
 backend needs an NVIDIA GPU; the OpenAI backend runs host Codex without one.
 
 The GitHub Container Registry image is public; pulling it requires no login.
-Immutable release tags are `1.2.3` and `1.2.3-ollama0.40.6-codex0.155.1`;
+The immutable release tag is `1.2.3`;
 `ollama0.40.6-codex0.155.1` and `latest` track the accepted release. Publication and
 acceptance of each build are recorded in [container/VALIDATION.md](https://github.com/hsun3163/fungen-operator-archive/blob/main/container/VALIDATION.md).
 
